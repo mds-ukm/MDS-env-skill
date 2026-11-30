@@ -44,7 +44,7 @@ tools:
     version: "4.2.6"
     channel: bioconda
     package: "autodock=4.2.6"
-    extra_packages: ["autogrid=4.2.6"]   # autogrid4 ships separately on bioconda
+    extra_packages: ["autogrid=4.2.9"]   # autogrid4 ships separately; from conda-forge (linux-64, osx-64, osx-arm64)
     platforms: [linux-64, osx-64]    # skipped on ARM (no build); Vina --scoring ad4 covers AD4 scoring
     verify:
       - cmd: "autodock4 --version"

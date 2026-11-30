@@ -21,6 +21,18 @@ def specs(f,strip=(),add=()):
         out.append(f"{parts[0]}={parts[1]} {parts[2]}" if len(parts)==3 else d)
     return out+list(add)
 FAILED=[]
+# libmamba/micromamba strict channel priority ignores a lower-priority channel's package when a
+# higher-priority channel has ANY package of that name for the platform; rattler can fall back.
+# Emulate micromamba by flagging bioconda records whose name conda-forge also ships.
+import json, urllib.request
+def cf_names():
+    with urllib.request.urlopen("https://conda.anaconda.org/conda-forge/channeldata.json") as r:
+        pk = json.load(r)["packages"]
+    return {n: set(m.get("subdirs") or []) for n, m in pk.items()}
+CF = cf_names()
+def shadowed(recs, plat):
+    return sorted(f"{r.name.normalized}={r.version}" for r in recs
+                  if "bioconda" in str(r.channel) and (plat in CF.get(r.name.normalized, ()) or "noarch" in CF.get(r.name.normalized, ())))
 async def main():
     cases=[("md-cpu linux-64","md-cpu.yml","linux-64",(),(),False),
            ("md-gpu linux-64","md-gpu.yml","linux-64",(),(),True),
@@ -28,7 +40,7 @@ async def main():
            ("md-cpu linux-aarch64","md-cpu.yml","linux-aarch64",(),(),False),
            ("dock linux-64","dock.yml","linux-64",(),(),False),
            ("dock osx-64","dock.yml","osx-64",(),(),False),
-           ("dock osx-arm64 (ARM route)","dock.yml","osx-arm64",("autodock=","autogrid=","meeko="),("compilers",),False),
+           ("dock osx-arm64 (ARM route)","dock.yml","osx-arm64",("autodock=","meeko="),("compilers",),False),
            ("dock linux-aarch64 (ARM route)","dock.yml","linux-aarch64",("autodock=","autogrid=","meeko="),("compilers",),False),
            ("mgltools linux-64","mgltools.yml","linux-64",(),(),False),
            ("mgltools osx-64","mgltools.yml","osx-64",(),(),False),
@@ -38,6 +50,9 @@ async def main():
     for name,f,plat,strip,add,cuda in cases:
         try:
             recs=await solve(sources=["conda-forge","bioconda"],specs=specs(f,strip,add),platforms=[plat,"noarch"],virtual_packages=vp(plat,cuda))
+            sh=shadowed(recs, plat)
+            if sh:
+                print("FAIL",name,"bioconda packages hidden by conda-forge under micromamba strict priority:",", ".join(sh)); FAILED.append(name); continue
             g={r.name.normalized:(str(r.version),str(r.build)) for r in recs}
             print("OK  ",name,f"{len(recs)} pkgs |",", ".join(f"{k}={g[k][0]}"+(f" [{g[k][1]}]" if k=="gromacs" else "") for k in keys if k in g))
         except Exception as e:
