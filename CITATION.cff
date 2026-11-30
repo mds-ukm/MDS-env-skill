@@ -6,11 +6,15 @@ license: MIT
 version: 0.1.0
 date-released: 2026-11-30   # update at release
 repository-code: "https://github.com/nuraqilamurshid94/MDS-env-skill"
-authors:   # TODO: full names, affiliations, ORCIDs for every author
-  - family-names: "TODO"
-    given-names: "TODO"
-    orcid: "https://orcid.org/0000-0000-0000-0000"
-    affiliation: "TODO"
+authors:
+  - family-names: "Ahmad Azman"
+    given-names: "Ahmad Hathim"
+    orcid: "https://orcid.org/0000-0001-9211-6139"
+    affiliation: "Department of Medical Education, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia"
+  - family-names: "Mohd Murshid"
+    given-names: "Nuraqila"
+    orcid: "https://orcid.org/0000-0001-6490-8550"
+    affiliation: "Department of Biochemistry, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia"
 keywords: [molecular dynamics, docking, GROMACS, AutoDock Vina, reproducibility, conda, Claude skill]
 # identifiers:            # add after the first Zenodo release
 #   - type: doi
