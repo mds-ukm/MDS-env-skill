@@ -86,11 +86,11 @@ if [[ $IS_X86 == 0 ]]; then
   AD4_NOTE="not available on $ARCH (no bioconda build); Vina's --scoring ad4 covers AD4 scoring"
   MEEKO_NOTE="PyPI meeko 0.8.0 + prody 2.6.1 built from source (no ARM conda build of prody)"
   TMP=$(mktemp -d)
-  python3 - "$DOCK_FILE" "$TMP/dock.yml" <<'PY'   # python, not sed: BSD sed on macOS lacks \n
+  python3 - "$DOCK_FILE" "$TMP/dock.yml" "$SYSTEM" <<'PY'   # python, not sed: BSD sed on macOS lacks \n
 import sys
 out = []
 for line in open(sys.argv[1]):
-    if "autodock=" in line or "autogrid=" in line or "meeko=" in line:
+    if "autodock=" in line or "meeko=" in line or ("autogrid=" in line and sys.argv[3] != "Darwin"):
         continue
     if line.rstrip() == "  - pip":
         out.append("  - compilers\n")
