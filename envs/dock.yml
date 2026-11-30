@@ -10,7 +10,8 @@ dependencies:
   - python=3.12
   - vina=1.2.7
   - autodock=4.2.6             # bioconda: linux-64 / osx-64 only; setup.sh drops it on ARM
-  - autogrid=4.2.6             # AutoGrid4 is a separate bioconda package from AutoDock4
+  - autogrid=4.2.9             # conda-forge (ccsb-scripps); separate from AutoDock4. Not bioconda's 4.2.6,
+                               # which strict channel priority hides behind conda-forge's package of the same name
   - meeko=0.8.0                # needs prody, which has no ARM conda build; see setup.sh
   - rdkit=2026.03
   - openbabel=3.2.1
