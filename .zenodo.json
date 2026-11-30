@@ -4,12 +4,12 @@
   "description": "A Claude Agent Skill that detects its platform (local, VM, VPS, Google Colab, Docker, WSL2) and sets up pinned, verified, hardware-tuned environments for GROMACS, AutoDock Vina, AutoDock4, Meeko and PyMOL. Setup only; it runs no analysis.",
   "creators": [
     {
-      "name": "Ahmad Azman, Ahmad Hathim",
+      "name": "Ahmad Hathim Ahmad Azman",
       "affiliation": "Department of Medical Education, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia",
       "orcid": "0000-0001-9211-6139"
     },
     {
-      "name": "Mohd Murshid, Nuraqila",
+      "name": "Nuraqila Mohd Murshid",
       "affiliation": "Department of Biochemistry, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia",
       "orcid": "0000-0001-6490-8550"
     }
