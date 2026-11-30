@@ -1,0 +1,132 @@
+# Single source of truth for the skill.
+# Reviewers: the data scientist owns `envs`, `routes` and pins; the bioinformatician owns
+# which tools/versions are scientifically appropriate. Every pin here must match envs/*.yml
+# (tests/check_pins.py enforces this). Pins are the latest releases on conda-forge/bioconda
+# on 30 Nov 2026 that solve together; tests/solve_envs.py re-checks that on 6 platforms.
+
+envs:
+  mds-md:       {files: {cpu: envs/md-cpu.yml, cuda: envs/md-gpu.yml}, purpose: "GROMACS only"}
+  mds-dock:     {files: {default: envs/dock.yml}, purpose: "Vina, AutoDock4, Meeko, RDKit, Open Babel, PyMOL"}
+  mds-mgltools: {files: {default: envs/mgltools.yml}, purpose: "legacy AutoDockTools, Python 2.7", optional: true}
+  mds-storage:  {files: {default: envs/storage.yml}, purpose: "rclone/rsync for cloud checkpoint storage", optional: true}
+
+tools:
+  gromacs:
+    env: mds-md
+    version: "2026.3"
+    channel: conda-forge
+    variants:
+      cpu:  "gromacs=2026.3=nompi_h*"
+      cuda: "gromacs=2026.3=nompi_cuda*"
+    min_driver_cuda: "12.9"          # conda-forge CUDA build requires cuda-version >=12.9,<13
+    source_build:                    # used with --build-gromacs and in docker/Dockerfile.gpu
+      url: https://ftp.gromacs.org/gromacs/gromacs-2026.3.tar.gz
+      cmake_flags: ["-DGMX_BUILD_OWN_FFTW=ON", "-DREGRESSIONTEST_DOWNLOAD=OFF", "-DGMX_MPI=OFF"]
+      gpu_flag: "-DGMX_GPU=CUDA"
+      simd_flag: "-DGMX_SIMD={simd}"   # filled from detect_env.py
+    verify:
+      - cmd: "gmx -quiet --version"
+        expect: "GROMACS version"
+        capture: ["GROMACS version", "SIMD instructions", "GPU support"]
+
+  vina:
+    env: mds-dock
+    version: "1.2.7"
+    channel: conda-forge
+    package: "vina=1.2.7"            # CLI and Python bindings
+    verify:
+      - cmd: "vina --version"
+        expect: "AutoDock Vina"
+      - python: "import vina; print(vina.__version__)"
+
+  autodock4:
+    env: mds-dock
+    version: "4.2.6"
+    channel: bioconda
+    package: "autodock=4.2.6"
+    platforms: [linux-64, osx-64]    # skipped on ARM (no build); Vina --scoring ad4 covers AD4 scoring
+    verify:
+      - cmd: "autodock4 --version"
+        expect: "4.2"
+      - cmd: "autogrid4 --version"
+        expect: "4.2"
+
+  meeko:                             # modern receptor/ligand prep, replaces ADT prepare_* scripts
+    env: mds-dock
+    version: "0.8.0"
+    channel: conda-forge             # ARM: PyPI with prody built from source (envs/requirements-arm.txt)
+    package: "meeko=0.8.0"
+    verify:
+      - python: "import meeko; print(meeko.__version__)"
+      - cmd: "mk_prepare_ligand.py --help"
+        expect: "usage"
+
+  rdkit:
+    env: mds-dock
+    version: "2026.03"               # not 2026.09: Boost clash with vina 1.2.7
+    channel: conda-forge
+    package: "rdkit=2026.03"
+    verify:
+      - python: "import rdkit; print(rdkit.__version__)"
+
+  openbabel:
+    env: mds-dock
+    version: "3.2.1"
+    channel: conda-forge
+    package: "openbabel=3.2.1"
+    verify:
+      - cmd: "obabel -V"
+        expect: "Open Babel 3.2"
+
+  pymol:
+    env: mds-dock
+    version: "3.1.0"
+    channel: conda-forge
+    package: "pymol-open-source=3.1.0"
+    verify:
+      - python: "from pymol import cmd; print(cmd.get_version()[0])"
+
+  mgltools:                          # OPT-IN ONLY, isolated env, Python 2.7
+    env: mds-mgltools
+    optional: true
+    version: "1.5.7"
+    channel: bioconda
+    platforms: [linux-64, osx-64]    # Apple Silicon via Rosetta (CONDA_SUBDIR=osx-64)
+    verify:
+      - cmd: "pythonsh -c 'import MolKit; print(\"ok\")'"
+        expect: "ok"
+
+  chimerax:                          # NEVER installed or redistributed by this skill
+    optional: true
+    install: user_download
+    licence_url: https://www.cgl.ucsf.edu/chimerax/download.html
+    verify:
+      - cmd: "chimerax --nogui --exit --cmd 'version'"
+        expect: "ChimeraX"
+
+  rclone:                            # only when cloud checkpoint storage is chosen
+    env: mds-storage
+    optional: true
+    version: "1.76.0"
+    channel: conda-forge
+    package: "rclone=1.76.0"
+    verify:
+      - cmd: "rclone version"
+        expect: "rclone v1.76"
+
+# Checkpoint storage (scripts/setup_storage.py). Claude asks the user which mode to use.
+storage:
+  modes:
+    local:  {transport: none,   note: "directory on this machine; in Docker, bind-mount a host dir (-v)"}
+    gdrive: {transport: "rsync (Colab drive mount) or rclone (elsewhere)"}
+    rclone: {transport: rclone, note: "any configured remote: s3, gcs, azureblob, onedrive, dropbox, box, sftp"}
+  default_mode: {colab: gdrive, docker: local, vps: local, vm: local, local: local}
+  scratch: {colab: /content/mds-work, other: "~/mds-work"}
+  checkpoint_interval_min: 15        # recorded for runs (GROMACS mdrun -cpt); never applied by the skill
+
+routes:
+  colab:  {manager: micromamba, root_prefix: /content/micromamba, persistent: false}
+  docker: {manager: micromamba, root_prefix: /opt/conda, persistent: true}
+  vps:    {manager: micromamba, root_prefix: "~/micromamba", persistent: true}
+  vm:     {manager: micromamba, root_prefix: "~/micromamba", persistent: true}
+  local:  {manager: micromamba, root_prefix: "~/micromamba", persistent: true}

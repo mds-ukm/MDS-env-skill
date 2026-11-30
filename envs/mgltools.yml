@@ -1,0 +1,11 @@
+# OPT-IN legacy AutoDockTools (MGLTools). Python 2.7, so it lives in its own environment and
+# never shares packages with mds-dock. linux-64 and osx-64 only (Apple Silicon needs Rosetta:
+# CONDA_SUBDIR=osx-64). Prefer Meeko in the main environment unless a protocol requires ADT.
+name: mds-mgltools
+channels:
+  - bioconda
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=2.7
+  - mgltools=1.5.7

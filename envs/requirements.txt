@@ -1,0 +1,4 @@
+# Pip-only extras for the mds-dock env. Keep this short: anything with compiled
+# dependencies (Vina, RDKit, Open Babel, PyMOL, GROMACS) comes from conda-forge.
+pyyaml==6.0.2
+packaging==24.2

@@ -1,0 +1,8 @@
+# Checkpoint storage tools. Only created when a cloud mode is chosen in setup_storage.py.
+name: mds-storage
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - rclone=1.76.0   # Google Drive, S3, GCS, Azure Blob, OneDrive, Dropbox, Box, SFTP, ...
+  - rsync

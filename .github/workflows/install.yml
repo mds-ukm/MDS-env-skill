@@ -1,0 +1,52 @@
+# Full install test on clean runners. Produces the same opt-in run reports a user would,
+# uploads them as workflow artifacts (inside this repo only), and aggregates them into the
+# paper tables. Two identical ubuntu runners double as the "two machines rebuild an
+# identical environment" check.
+name: install
+on:
+  workflow_dispatch:
+  schedule: [{cron: "0 3 * * 1"}]   # weekly: catches upstream package breakage
+  push: {tags: ["v*"]}
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04,     label: ci-linux-64-a}
+          - {os: ubuntu-24.04,     label: ci-linux-64-b}
+          - {os: ubuntu-24.04-arm, label: ci-linux-aarch64}
+          - {os: macos-15,         label: ci-osx-arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup with run report
+        run: bash scripts/setup.sh --apply --report --label "${{ matrix.label }}"
+      - name: Checkpoint storage (local)
+        run: python3 scripts/setup_storage.py --mode local --path "$RUNNER_TEMP/ckpt"
+      - name: Short benchmark (CPU)
+        run: export PATH="$HOME/micromamba/bin:$PATH"; bash scripts/mds_benchmark.sh --box 4 --nsteps 5000 --cpu-only
+      - name: Resume self-test
+        run: export PATH="$HOME/micromamba/bin:$PATH"; bash scripts/mds_resume_selftest.sh --kill-after 20
+      - name: Fail if verify failed
+        run: python3 -c "import json,glob;r=json.load(open(sorted(glob.glob('results/*/report.json'))[-1]));import sys;f=r['failures'];print(json.dumps(f,indent=1));sys.exit(1 if f else 0)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "results-${{ matrix.label }}", path: results/, include-hidden-files: false}
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t mds-env:cpu .
+  aggregate:
+    needs: install
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: collected, pattern: "results-*"}
+      - run: python3 scripts/aggregate_reports.py collected --out paper_tables && cat paper_tables/tables.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: paper-tables, path: paper_tables/}

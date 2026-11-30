@@ -1,0 +1,7 @@
+# ARM (Apple Silicon, aarch64 Linux) only: conda-forge has no ARM build of ProDy, which
+# Meeko 0.8 needs, so both come from PyPI. ProDy builds from source here (needs a C compiler,
+# provided by the `compilers` package that setup.sh adds on ARM).
+prody==2.6.1
+meeko==0.8.0
+# Note: meeko on PyPI declares no dependencies. Its runtime deps (rdkit, scipy, gemmi,
+# numpy) come from conda in dock.yml; prody is listed above. verify.py catches a miss.

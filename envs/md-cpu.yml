@@ -1,0 +1,9 @@
+# MD environment, CPU build of GROMACS. Pins must match config/tools.yaml.
+# Kept separate from the docking env: GROMACS is a standalone binary, and its CUDA
+# build pulls the CUDA toolkit, whose dependencies conflict with the RDKit/Vina stack.
+name: mds-md
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - gromacs=2026.3=nompi_h*

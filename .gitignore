@@ -1,0 +1,8 @@
+env_report.json
+verify_report.json
+config/storage.json
+config/storage.env
+bin/
+__pycache__/
+results/
+paper_tables/

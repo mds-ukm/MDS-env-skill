@@ -1,0 +1,11 @@
+# tests/solve_envs.py output, 30 Nov 2026 (rattler, conda-forge + bioconda)
+OK   md-cpu linux-64 17 pkgs | gromacs=2026.3 [nompi_h26635d9_100]
+OK   md-gpu linux-64 186 pkgs | python=3.12.16, gromacs=2026.3 [nompi_cuda_h39c90b0_0], cuda-version=12.9
+OK   md-cpu osx-arm64 17 pkgs | gromacs=2026.3 [nompi_hb757b95_100]
+OK   md-cpu linux-aarch64 16 pkgs | gromacs=2026.3 [nompi_h2d14928_100]
+OK   dock linux-64 213 pkgs | python=3.12.16, vina=1.2.7, autodock=4.2.6, meeko=0.8.0, rdkit=2026.03.1, openbabel=3.2.1, pymol-open-source=3.1.0, numpy=2.5.5, libboost=1.86.0
+OK   dock osx-64 174 pkgs | python=3.12.16, vina=1.2.7, autodock=4.2.6, meeko=0.8.0, rdkit=2026.03.1, openbabel=3.2.1, pymol-open-source=3.1.0, numpy=2.5.5, libboost=1.86.0
+OK   dock osx-arm64 (ARM route) 198 pkgs | python=3.12.16, vina=1.2.7, rdkit=2026.03.1, openbabel=3.2.1, pymol-open-source=3.1.0, numpy=2.5.5, libboost=1.86.0
+OK   dock linux-aarch64 (ARM route) 219 pkgs | python=3.12.16, vina=1.2.7, rdkit=2026.03.1, openbabel=3.2.1, pymol-open-source=3.1.0, numpy=2.5.5, libboost=1.86.0
+OK   mgltools linux-64 19 pkgs | python=2.7.15, mgltools=1.5.7
+OK   mgltools osx-64 13 pkgs | python=2.7.15, mgltools=1.5.7

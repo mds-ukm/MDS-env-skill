@@ -1,0 +1,9 @@
+# MD environment, NVIDIA CUDA build of GROMACS. setup.sh selects this only when nvidia-smi
+# works and the driver's CUDA version is >= min_driver_cuda in config/tools.yaml (12.9).
+name: mds-md
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - gromacs=2026.3=nompi_cuda*
+  - cuda-version=12.9          # caps the CUDA runtime to what the GROMACS build needs

@@ -1,0 +1,22 @@
+# Docking and visualisation environment. Pins must match config/tools.yaml.
+# rdkit is pinned to 2026.03 because rdkit 2026.09 links Boost 1.90 while vina 1.2.7
+# links Boost 1.86; they cannot share one environment (found by solving, 30 Nov 2026).
+name: mds-dock
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - vina=1.2.7
+  - autodock=4.2.6             # bioconda: linux-64 / osx-64 only; setup.sh drops it on ARM
+  - meeko=0.8.0                # needs prody, which has no ARM conda build; see setup.sh
+  - rdkit=2026.03
+  - openbabel=3.2.1
+  - pymol-open-source=3.1.0
+  - gemmi=0.7.5
+  - numpy
+  - scipy
+  - pip
+  - pip:
+      - -r requirements.txt

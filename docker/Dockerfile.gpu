@@ -1,0 +1,36 @@
+# NVIDIA GPU image with GROMACS compiled from source for CUDA and the target CPU's SIMD.
+#   docker build -f docker/Dockerfile.gpu --build-arg GMX_SIMD=AVX2_256 -t mds-env:gpu .
+#   docker run --gpus all -it mds-env:gpu
+# GMX_SIMD must suit every host that will run the image. AVX2_256 is a safe default for
+# x86 servers of the last decade; use AVX_512 only if all target hosts support it.
+ARG CUDA_TAG=12.9.1
+FROM nvidia/cuda:${CUDA_TAG}-devel-ubuntu24.04 AS build
+ARG GMX_VERSION=2026.3
+ARG GMX_SIMD=AVX2_256
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY scripts/install_gromacs.sh /tmp/
+RUN bash /tmp/install_gromacs.sh --source --version ${GMX_VERSION} --simd ${GMX_SIMD} \
+         --gpu cuda --prefix /opt/gromacs
+
+FROM nvidia/cuda:${CUDA_TAG}-runtime-ubuntu24.04
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates bzip2 libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /opt/gromacs /opt/gromacs
+ENV MAMBA_ROOT_PREFIX=/opt/conda
+ENV PATH=/opt/gromacs/bin:/opt/conda/envs/mds-dock/bin:/usr/local/bin:$PATH
+
+# Docking/visualisation env from the same dock.yml as every other platform.
+COPY envs/ /tmp/envs/
+RUN curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C /usr/local bin/micromamba \
+ && micromamba create -y -n mds-dock -f /tmp/envs/dock.yml --channel-priority strict \
+ && micromamba clean -a -y
+
+COPY . /opt/mds-env-setup
+WORKDIR /opt/mds-env-setup
+# GROMACS lives in /opt/gromacs here, not in an mds-md env, so verify runs with PATH as set.
+# No GPU is visible during `docker build`; re-run verify.py in a container started with --gpus all.
+RUN micromamba run -n mds-dock python scripts/detect_env.py --json > env_report.json \
+ && MDS_GMX_SYSTEM=1 micromamba run -n mds-dock python scripts/verify.py --report verify_report.json
+WORKDIR /work
