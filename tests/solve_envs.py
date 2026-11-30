@@ -28,13 +28,13 @@ async def main():
            ("md-cpu linux-aarch64","md-cpu.yml","linux-aarch64",(),(),False),
            ("dock linux-64","dock.yml","linux-64",(),(),False),
            ("dock osx-64","dock.yml","osx-64",(),(),False),
-           ("dock osx-arm64 (ARM route)","dock.yml","osx-arm64",("autodock=","meeko="),("compilers",),False),
-           ("dock linux-aarch64 (ARM route)","dock.yml","linux-aarch64",("autodock=","meeko="),("compilers",),False),
+           ("dock osx-arm64 (ARM route)","dock.yml","osx-arm64",("autodock=","autogrid=","meeko="),("compilers",),False),
+           ("dock linux-aarch64 (ARM route)","dock.yml","linux-aarch64",("autodock=","autogrid=","meeko="),("compilers",),False),
            ("mgltools linux-64","mgltools.yml","linux-64",(),(),False),
            ("mgltools osx-64","mgltools.yml","osx-64",(),(),False),
            ("storage linux-64","storage.yml","linux-64",(),(),False),
            ("storage osx-arm64","storage.yml","osx-arm64",(),(),False)]
-    keys=["python","gromacs","cuda-version","vina","autodock","meeko","rdkit","openbabel","pymol-open-source","numpy","libboost","mgltools","rclone","rsync"]
+    keys=["python","gromacs","cuda-version","vina","autodock","autogrid","meeko","rdkit","openbabel","pymol-open-source","numpy","libboost","mgltools","rclone","rsync"]
     for name,f,plat,strip,add,cuda in cases:
         try:
             recs=await solve(sources=["conda-forge","bioconda"],specs=specs(f,strip,add),platforms=[plat,"noarch"],virtual_packages=vp(plat,cuda))
