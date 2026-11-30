@@ -2,9 +2,34 @@
   "title": "mds-env-setup: a Claude skill for reproducible, platform-aware molecular dynamics and docking environments",
   "upload_type": "software",
   "description": "A Claude Agent Skill that detects its platform (local, VM, VPS, Google Colab, Docker, WSL2) and sets up pinned, verified, hardware-tuned environments for GROMACS, AutoDock Vina, AutoDock4, Meeko and PyMOL. Setup only; it runs no analysis.",
-  "creators": [{"name": "TODO, Family name, Given name", "affiliation": "TODO", "orcid": "0000-0000-0000-0000"}],
+  "creators": [
+    {
+      "name": "Ahmad Hathim Ahmad Azman",
+      "affiliation": "Department of Medical Education, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia",
+      "orcid": "0000-0001-9211-6139"
+    },
+    {
+      "name": "Nuraqila Mohd Murshid",
+      "affiliation": "Department of Biochemistry, Faculty of Medicine, Universiti Kebangsaan Malaysia, Malaysia",
+      "orcid": "0000-0001-6490-8550"
+    }
+  ],
   "license": "MIT",
-  "keywords": ["molecular dynamics", "docking", "GROMACS", "AutoDock Vina", "reproducibility", "conda", "Claude skill"],
-  "related_identifiers": [{"identifier": "https://github.com/nuraqilamurshid94/MDS-env-skill", "relation": "isSupplementTo", "scheme": "url"}],
+  "keywords": [
+    "molecular dynamics",
+    "docking",
+    "GROMACS",
+    "AutoDock Vina",
+    "reproducibility",
+    "conda",
+    "Claude skill"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/nuraqilamurshid94/MDS-env-skill",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
   "access_right": "open"
 }
