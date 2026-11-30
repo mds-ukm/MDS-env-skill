@@ -15,7 +15,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MODE=plan GPU=auto BUILD_GMX=0 MGL=0 ONLY="" COLAB_CACHE="" REPORT=0 LABEL="" ALL_ARGS="$*"
+MODE=plan GPU=auto BUILD_GMX=0 MGL=0 ONLY="" COLAB_CACHE="" DO_REPORT=0 LABEL="" ALL_ARGS="$*"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --plan) MODE=plan ;;
@@ -25,7 +25,7 @@ while [[ $# -gt 0 ]]; do
     --with-mgltools) MGL=1 ;;
     --only) ONLY="$2"; shift ;;
     --colab-cache) COLAB_CACHE="$2"; shift ;;
-    --report) REPORT=1 ;;
+    --report) DO_REPORT=1 ;;
     --label) LABEL="$2"; shift ;;
     -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
@@ -138,8 +138,8 @@ PLAN
 # ---- optional run report ----------------------------------------------------
 # R <step-name> <cmd...> : runs the command, timed and logged when --report is on.
 R() { local n="$1"; shift
-  if [[ $REPORT == 1 ]]; then python3 "${HERE}/scripts/mds_report.py" step "$n" -- "$@"; else "$@"; fi; }
-if [[ $REPORT == 1 ]]; then
+  if [[ $DO_REPORT == 1 ]]; then python3 "${HERE}/scripts/mds_report.py" step "$n" -- "$@"; else "$@"; fi; }
+if [[ $DO_REPORT == 1 ]]; then
   export MAMBA_ROOT_PREFIX
   python3 "${HERE}/scripts/mds_report.py" start --label "$LABEL" --setup-args "$ALL_ARGS"
   # If a step fails, still write the report: failures are data for the paper.
@@ -185,7 +185,7 @@ fi
 [[ "$ONLY" != md ]] && make_env mds-dock "$DOCK_FILE"
 [[ $MGL == 1 ]] && R create-mds-mgltools bash "${HERE}/scripts/install_mgltools.sh"
 
-if [[ $REPORT == 1 ]]; then
+if [[ $DO_REPORT == 1 ]]; then
   R verify micromamba run -n mds-dock python "${HERE}/scripts/verify.py" --report "${HERE}/verify_report.json" || true
   R freeze bash "${HERE}/scripts/freeze.sh" || true
   python3 "${HERE}/scripts/mds_report.py" finalize
