@@ -90,7 +90,7 @@ if [[ $IS_X86 == 0 ]]; then
 import sys
 out = []
 for line in open(sys.argv[1]):
-    if "autodock=" in line or "meeko=" in line:
+    if "autodock=" in line or "autogrid=" in line or "meeko=" in line:
         continue
     if line.rstrip() == "  - pip":
         out.append("  - compilers\n")
